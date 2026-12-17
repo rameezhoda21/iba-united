@@ -1,0 +1,300 @@
+:root[data-theme="lights"],
+:root:not([data-theme]) {
+  --base: #100e11;
+  --panel: #1b181c;
+  --well: #151215;
+  --ink: #faf6ed;
+  --muted: #c2b8ba;
+  --green: #f1ce8b;
+  --gold: #f1ce8b;
+  --button-ink: #291712;
+  --second: #ed8196;
+  --line: #393036;
+  --edge: #71616a;
+  --radius: 12px;
+  --control: 7px;
+  --sky: #260e1a;
+  --canvas: radial-gradient(ellipse at 75% 0, #33151e, transparent 47%);
+  --display: "Anton", Impact, sans-serif;
+}
+[data-theme="lights"] aside {
+  background: linear-gradient(165deg, #39101f 0, #1b1218 28%, #130f13 75%);
+  border-right: 1px solid #492733;
+}
+[data-theme="lights"] aside .selected {
+  background: #721e38;
+  color: #fff4df;
+}
+[data-theme="lights"] aside .brand strong,
+[data-theme="lights"] .view h2,
+[data-theme="lights"] header h2,
+[data-theme="lights"] .archive h1,
+[data-theme="lights"] .metrics .stat strong {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+[data-theme="lights"] .brand strong {
+  font-size: 21px;
+}
+[data-theme="lights"] aside > button {
+  color: #d6cbd0;
+  min-height: 40px;
+  padding-block: 9px;
+}
+[data-theme="lights"] aside > button.selected {
+  color: #fff;
+}
+[data-theme="lights"] .primary {
+  background: var(--gold);
+  color: #241419;
+}
+[data-theme="lights"] .view .club-hero {
+  border-radius: 14px 14px 0 0;
+  min-height: 310px;
+  background: #240c16;
+}
+[data-theme="lights"] .view .club-hero:before {
+  background:
+    linear-gradient(
+      95deg,
+      #330c1c 2%,
+      #440f22 27%,
+      #350d20da 40%,
+      #1a102126 68%
+    ),
+    linear-gradient(0deg, #11081399, transparent 45%);
+}
+[data-theme="lights"] .club-hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    126deg,
+    transparent 0 34px,
+    #ffb19c0c 34px 36px,
+    transparent 36px 42px,
+    #ffb19c09 42px 55px
+  );
+  mask-image: linear-gradient(90deg, black, transparent 59%);
+}
+.view .club-hero .hero-copy {
+  width: 65%;
+}
+.view .club-hero h1 {
+  font:
+    400 clamp(52px, 7.2vw, 120px)/1.1 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: -0.015em;
+  transform: skewX(-6deg);
+  margin: 14px 0 24px;
+  color: white;
+  white-space: nowrap;
+}
+.view .club-hero h1 span {
+  color: #f2d59f;
+}
+.view .club-hero .meter {
+  max-width: 310px;
+}
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  margin-top: -20px;
+  border-bottom: 2px solid var(--green);
+}
+.scoreboard button {
+  background: var(--panel);
+  padding: 19px 26px;
+  text-align: left;
+  min-width: 0;
+  transition: background 0.2s;
+}
+.scoreboard button:hover,
+.film:hover,
+.timeline button:hover {
+  background: color-mix(in srgb, var(--panel) 90%, var(--green));
+}
+.scoreboard button > div,
+.timeline button,
+.film {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.scoreboard button > div {
+  margin: 6px 0;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.scoreboard button > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.scoreboard b,
+.film > b {
+  font:
+    400 26px/1.2 Anton,
+    sans-serif;
+  color: var(--green);
+  flex: none;
+}
+.scoreboard small,
+.film small {
+  letter-spacing: 0.12em;
+  color: var(--green);
+}
+.timeline button,
+.film {
+  width: 100%;
+  text-align: left;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.timeline span,
+.film > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.film strong {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+}
+.film svg,
+.timeline strong {
+  color: var(--green);
+  flex: none;
+}
+.archive h1 {
+  font-size: clamp(35px, 5vw, 75px);
+  margin-bottom: 20px;
+}
+.archive h2 {
+  margin-top: 28px;
+}
+[data-theme="lights"] .metrics {
+  gap: 1px;
+  background: var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+[data-theme="lights"] .metrics .stat {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-theme="lights"] .cards section {
+  background: linear-gradient(124deg, #481527, #20181f 62%);
+  border-top: 2px solid #ab7846;
+}
+[data-theme="lights"] .match-card[data-state="played"] {
+  border-left: 3px solid #c49a60;
+}
+[data-theme="lights"] .view .hero-copy small {
+  color: #ffdfa3;
+}
+@media (max-width: 760px) {
+  .view .club-hero .hero-copy {
+    width: 100%;
+  }
+  .view .club-hero h1 {
+    font-size: clamp(42px, 13vw, 76px);
+    margin: 12px 0 18px;
+  }
+  [data-theme="lights"] .view .club-hero:before {
+    background: linear-gradient(0deg, transparent 74px, #310e1c 165px, #481426);
+  }
+  .scoreboard {
+    grid-template-columns: 1fr;
+    margin-top: -14px;
+  }
+  .scoreboard button {
+    padding: 14px 17px;
+  }
+  .scoreboard button > div {
+    font-size: 16px;
+  }
+  .scoreboard b,
+  .film > b {
+    font-size: 21px;
+  }
+  .scoreboard small,
+  .film small {
+    font-size: 10px;
+  }
+  .film strong {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .club-hero img {
+    animation: ground-in 0.8s ease-out both;
+  }
+  @keyframes ground-in {
+    from {
+      transform: scale(1.055);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  .scoreboard button:active,
+  .film:active {
+    transform: scale(0.99);
+  }
+}
+
+.scoreboard strong,
+.film strong,
+.timeline strong {
+  margin: 0;
+  letter-spacing: normal;
+  font: 700 18px/1.3 var(--body);
+}
+.scoreboard button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.scoreboard button > div {
+  width: 100%;
+}
+.timeline strong {
+  font-size: 15px;
+}
+[data-theme="lights"] :is(.stack strong, .poster, h1, h2, h3, strong) {
+  font-synthesis: none;
+  letter-spacing: 0.015em;
+}
+[data-theme="lights"] .scoreboard strong {
+  font:
+    400 24px/1.3 Anton,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+[data-theme="lights"] .timeline strong {
+  font:
+    400 19px/1.2 Anton,
+    sans-serif;
+}
+@media (max-width: 760px) {
+  [data-theme="lights"] .scoreboard strong {
+    font-size: 20px;
+  }
+  .film strong {
+    font-size: 15px;
+  }
+  .scoreboard b {
+    max-width: 43%;
+  }
+}

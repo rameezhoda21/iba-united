@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="17 14 116 136" role="img" aria-labelledby="title">
+<title id="title">IBA UNITED</title>
+<defs>
+  <path id="name" d="M25 49 Q75 26 125 49"/>
+  <linearGradient id="silver" x2="1" y2=".5"><stop stop-color="#a8b2c1"/><stop offset="1" stop-color="#f0f1f4"/></linearGradient>
+  <path id="star" d="M76 57 L81 72 95 60 85 76 100 76 85 82 94 103 80 89 76 106 72 89 57 103 66 83 51 80 66 76 55 60 71 72Z"/>
+  <clipPath id="right"><path d="M76 49H112V126H76Z"/></clipPath>
+</defs>
+<path fill="white" d="M19 30Q74 4 131 30L124 52 120 51Q121 116 76 148Q27 119 31 51L25 53Z"/>
+<text font-family="Arial Black,Arial,sans-serif" font-weight="1000" font-size="18" stroke="#131b31" stroke-width="1.1" fill="#131b31"><textPath xlink:href="#name" startOffset="50%" text-anchor="middle" textLength="100" lengthAdjust="spacingAndGlyphs">IBA UNITED</textPath></text>
+<path fill="url(#silver)" d="M35 54L76 43 117 54Q119 115 76 145Q31 120 35 54"/>
+<path fill="#121a30" d="M35 52L76 42 117 52Q119 112 76 133Q33 111 35 52"/>
+<path fill="white" d="M40 56L76 47 112 56Q112 108 76 127Q40 108 40 56"/>
+<path fill="#d9dce2" d="M45 59L76 52V122Q45 104 45 59"/>
+<path fill="#530d2a" d="M76 52L107 59Q107 104 76 122Z"/>
+<use xlink:href="#star" fill="#580d2b"/>
+<use xlink:href="#star" fill="white" clip-path="url(#right)"/>
+<path fill="#d9dce2" d="M73 59L76 58V82L57 102 69 82 51 80 73 79Z"/>
+<path fill="#530d2a" d="M78 59L76 58V82L94 102 82 82 101 78 78 79Z"/>
+</svg>

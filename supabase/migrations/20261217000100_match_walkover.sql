@@ -1,0 +1,1 @@
+ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS walkover BOOLEAN NOT NULL DEFAULT FALSE CHECK (NOT walkover OR (scored IS NULL AND conceded IS NULL AND motm IS NULL));

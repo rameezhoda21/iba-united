@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.venv/
+.env*
+!.env.example
+*.db*
+*.log
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env*
+
+# Generated standalone export
+IBA-UNITED-Match-Room.zip

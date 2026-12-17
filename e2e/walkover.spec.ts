@@ -1,0 +1,48 @@
+import { test, expect } from "@playwright/test";
+import { type Match, stats, result } from "../app/data";
+test("an awarded win counts once without a score or clean sheet", () => {
+  const fixture: Match = {
+    id: "1",
+    season: "s",
+    date: "2026-12-17",
+    venue: "",
+    opponent: "Visitors",
+    tournament: null,
+    scored: null,
+    conceded: null,
+    motm: null,
+    formation: "",
+    stage: "",
+  };
+  const win = { ...fixture, id: "2", walkover: true };
+  expect(result(win)).toBe("W");
+  expect(stats([win, fixture])).toEqual({
+    n: 1,
+    w: 1,
+    d: 0,
+    l: 0,
+    gf: 0,
+    ga: 0,
+    gd: 0,
+    cs: 0,
+    pct: "100%",
+  });
+  expect(
+    stats([
+      win,
+      fixture,
+      { ...fixture, id: "3", scored: 0, conceded: 0 },
+      { ...fixture, id: "4", scored: 1, conceded: 2 },
+    ]),
+  ).toEqual({
+    n: 3,
+    w: 1,
+    d: 1,
+    l: 1,
+    gf: 1,
+    ga: 2,
+    gd: -1,
+    cs: 1,
+    pct: "33%",
+  });
+});

@@ -1,0 +1,139 @@
+{
+  "players": [
+    {
+      "id": "p1",
+      "name": "Saad Malik",
+      "team": "IBA UNITED",
+      "position": "ST",
+      "number": 9,
+      "photo": "/demo-face-1.webp",
+      "kit": "#851c43",
+      "skin": "#ad6e4f"
+    },
+    {
+      "id": "p2",
+      "name": "Hamza Ali",
+      "team": "IBA UNITED",
+      "position": "RW",
+      "number": 11,
+      "photo": "/demo-face-2.webp",
+      "kit": "#851c43",
+      "skin": "#bb7954"
+    },
+    {
+      "id": "p3",
+      "name": "Daniyal Khan",
+      "team": "IBA UNITED",
+      "position": "MID",
+      "number": 8,
+      "photo": "/demo-face-3.webp",
+      "kit": "#851c43",
+      "skin": "#9f5b40"
+    },
+    {
+      "id": "p4",
+      "name": "Bilal Shah",
+      "team": "IBA UNITED",
+      "position": "GK",
+      "number": 1,
+      "photo": "/demo-face-4.webp",
+      "kit": "#851c43",
+      "skin": "#af6949"
+    },
+    {
+      "id": "p5",
+      "name": "Zain Ahmed",
+      "team": "Harbour FC",
+      "position": "LW",
+      "number": 17,
+      "photo": "/demo-face-5.webp",
+      "kit": "#126d87",
+      "skin": "#ae704d"
+    },
+    {
+      "id": "p6",
+      "name": "Omar Hasan",
+      "team": "Harbour FC",
+      "position": "CB",
+      "number": 4,
+      "photo": "/demo-face-6.webp",
+      "kit": "#126d87",
+      "skin": "#bd7952"
+    }
+  ],
+  "matches": [
+    {
+      "id": "cup",
+      "format": "11-a-side",
+      "home": "IBA UNITED",
+      "away": "Harbour FC",
+      "score": [3, 1],
+      "type": "Cup final",
+      "venue": "University Ground",
+      "city": "Karachi",
+      "date": "2026-11-22",
+      "time": "17:30",
+      "competition": "Campus Cup",
+      "round": "Final",
+      "attendance": 780,
+      "referee": "A. Siddiqui",
+      "formation": "4-3-3",
+      "motm": "p1",
+      "events": [
+        {
+          "minute": 12,
+          "type": "Goal",
+          "scorerId": "p1"
+        },
+        {
+          "minute": 32,
+          "type": "Goal",
+          "scorerId": "p5"
+        },
+        {
+          "minute": 56,
+          "type": "Goal",
+          "scorerId": "p2"
+        },
+        {
+          "minute": "90+2",
+          "type": "Goal",
+          "scorerId": "p1"
+        }
+      ]
+    },
+    {
+      "id": "league",
+      "format": "Futsal",
+      "formation": "1-2-1",
+      "home": "Harbour FC",
+      "away": "IBA UNITED",
+      "score": [1, 1],
+      "type": "League",
+      "venue": "Creek Sports Park",
+      "city": "Karachi",
+      "date": "2026-10-31",
+      "time": "15:00",
+      "competition": "University League",
+      "round": "Matchday 5",
+      "motm": "p3",
+      "events": [
+        {
+          "minute": 25,
+          "type": "Goal",
+          "scorerId": "p3"
+        },
+        {
+          "minute": 45,
+          "type": "Half-time",
+          "detail": "Harbour FC 0 – 1 IBA UNITED"
+        },
+        {
+          "minute": 73,
+          "type": "Goal",
+          "scorerId": "p6"
+        }
+      ]
+    }
+  ]
+}
