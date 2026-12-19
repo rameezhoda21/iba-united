@@ -21,7 +21,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: python + " -m uvicorn api.main:app --port 8010",
+      command: python + " -m uvicorn backend.main:app --port 8010",
       url: "http://127.0.0.1:8010/docs",
       env: {
         LOCAL_AUTH: "1",

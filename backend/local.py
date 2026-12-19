@@ -43,7 +43,7 @@ def main():
             break
         print("Enter between 8 and 256 characters.")
     os.environ["LOCAL_PASSWORD"] = password
-    uvicorn.run("api.main:app", host="127.0.0.1", port=8010)
+    uvicorn.run("backend.main:app", host="127.0.0.1", port=8010)
 
 
 if __name__ == "__main__":

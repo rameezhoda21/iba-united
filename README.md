@@ -49,14 +49,14 @@ After the team schema, storage policies, and Realtime triggers are deployed, put
 ### Independent production deployment
 
 1. Create a dedicated Supabase project. Run [schema.sql](schema.sql) once in the SQL editor as the database owner. Review [database notes and ER diagram](DATABASE.md). Enable email/password authentication, configure the production site URL and confirmation redirects, create and verify the captain account, and copy its Auth user UUID.
-2. Deploy the repository to a Python 3.12 web service. Install with `pip install -r requirements.txt` and start with `uvicorn api.main:app --host 0.0.0.0 --port $PORT`. Set DATABASE_URL to the TLS PostgreSQL direct or session pooler connection string (postgresql:// with URL-encoded password and sslmode=require). Use a backend-only owner connection capable of accessing RLS-protected tables. Set SUPABASE_URL to the project URL, SUPABASE_KEY to its publishable key, and CAPTAIN_ID to the UUID. Leave LOCAL_AUTH and LOCAL_PASSWORD unset. Test /docs over HTTPS.
+2. Deploy the repository to a Python 3.12 web service. Install with `pip install -r requirements.txt` and start with `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`. Set DATABASE_URL to the TLS PostgreSQL direct or session pooler connection string (postgresql:// with URL-encoded password and sslmode=require). Use a backend-only owner connection capable of accessing RLS-protected tables. Set SUPABASE_URL to the project URL, SUPABASE_KEY to its publishable key, and CAPTAIN_ID to the UUID. Leave LOCAL_AUTH and LOCAL_PASSWORD unset. Test /docs over HTTPS.
 3. Deploy the root as a Next.js app on Vercel or a Node host. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_KEY to the same URL and publishable key, and API_ORIGIN to the HTTPS API origin without a trailing slash. Set these before building. Run npm ci, npm run build, then npm start on a Node host. Keep database credentials server-side. Rebuild when changing the proxy destination.
 4. Verify with two separate accounts, confirm pending accounts cannot read the squad, approve a player, record a result and reload. Configure backups and appropriate access logging before storing real student data. Use trusted HTTPS photo links as images load directly from their host.
 
 ## Architecture
 
-- api/auth.py verifies bearer tokens with Supabase Auth on each request and resolves captain privileges from server configuration. The browser never assigns roles.
-- api/main.py owns validation, authorization and transactional writes. api/db.py defines the relational model. api/schema.py generates the initial PostgreSQL DDL.
+- backend/auth.py verifies bearer tokens with Supabase Auth on each request and resolves captain privileges from server configuration. The browser never assigns roles.
+- backend/main.py owns validation, authorization and transactional writes. backend/db.py defines the relational model. backend/schema.py generates the initial PostgreSQL DDL.
 - app/data.ts calculates statistics from the approved user's snapshot. app/editor.tsx handles record forms, app/overview.tsx the dashboard, and app/tools.tsx comparisons and tactics. The snapshot approach is intended for one university team. For larger deployments move aggregations and pagination into SQL.
 
 
@@ -68,3 +68,7 @@ Select a theme from the palette control on the sign-in page or in the dashboard 
 - In `app/experience.tsx`, add a stable ID and display name to `themes`, for example `terrace: "Terrace"`.
 - In `app/themes.css`, copy the top-level paper or plan token block to `:root[data-theme="terrace"]`. Set color-scheme and the surface, text, chart, stadium, radius, and typography variables. Use the same selector to customize panel borders, pitch texture or progress marks. The base layout remains in `app/style.css`.
 - Check the sign-in view, compact menu, form fields, focus rings and chart labels on light and dark surfaces. Check reduced motion with the OS setting enabled. The startup script in `app/layout.tsx` restores the stored theme before paint.
+
+### Vercel production
+
+Deploy the repository root as Next.js. Vercel routes /api requests to api/index.py, which mounts backend.main. Leave API_ORIGIN unset. Set DATABASE_URL (Supabase session pooler with SSL), CAPTAIN_ID, SUPABASE_URL and SUPABASE_KEY on the server. Use only the publishable key for SUPABASE_KEY and NEXT_PUBLIC_SUPABASE_KEY. Set NEXT_PUBLIC_SUPABASE_URL to the same project URL. Redeploy after changes and verify GET /api/public/state returns JSON and GET /api/state requires authentication. Local scripts still read api/.env.cloud.

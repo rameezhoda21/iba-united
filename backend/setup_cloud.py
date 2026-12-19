@@ -61,7 +61,7 @@ def main():
         != "y"
     ):
         return
-    path = Path(__file__).with_name(".env.cloud")
+    path = Path(__file__).resolve().parents[1].joinpath("api", ".env.cloud")
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=path.parent, prefix=".env.", delete=False
     ) as f:

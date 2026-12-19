@@ -11,7 +11,7 @@ def configure():
     values = {}
     for line in (
         Path(__file__)
-        .with_name(".env.cloud")
+        .resolve().parents[1].joinpath("api", ".env.cloud")
         .read_text(encoding="utf-8-sig")
         .splitlines()
     ):
@@ -46,4 +46,4 @@ def configure():
 
 if __name__ == "__main__":
     configure()
-    uvicorn.run("api.main:app", host="127.0.0.1", port=8011)
+    uvicorn.run("backend.main:app", host="127.0.0.1", port=8011)

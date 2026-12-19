@@ -1,0 +1,15 @@
+.env*
+**/.env*
+.venv
+*.db*
+**/*.db*
+*.zip
+*.log
+**/__pycache__
+.next
+node_modules
+test-results
+playwright-report
+supabase/.temp
+.pytest_cache
+.ruff_cache

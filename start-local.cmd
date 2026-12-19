@@ -5,5 +5,5 @@ if not exist ".venv\Scripts\python.exe" (
   echo Missing Python environment. Follow the setup steps in README.md.
   exit /b 1
 )
-".venv\Scripts\python.exe" -m api.local %*
+".venv\Scripts\python.exe" -m backend.local %*
 exit /b %errorlevel%
