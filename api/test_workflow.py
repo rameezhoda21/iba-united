@@ -61,6 +61,9 @@ def test_season():
 
     key = p.post("/register", json=profile).json()
     assert "players" not in state()
+    visitor = TestClient(app)
+    assert visitor.get("/public/state").json()["players"] == []
+    assert visitor.post("/matches", json={}).status_code in (401,403)
     add(f"players/{key}/active")
     other = add("players", **profile)
     s = add("seasons", name="Test season")
@@ -126,6 +129,11 @@ def test_season():
     assert next(x for x in state()["matches"] if x["id"] == id)["motm"] == other
     add("training", season=s, date=date, venue="Pitch", present=[key])
     assert state()["attendance"][0]["player"] == key
+    public = visitor.get("/public/state").json()
+    assert public["user"]["role"] == "guest"
+    assert len(public["matches"]) == 2 and public["appearances"]
+    assert all(not public[k] for k in ("training", "attendance", "availability"))
+    assert all(set(row) == {"id","name","position","number","status"} for row in public["players"])
 
 
 def test_position_choices():

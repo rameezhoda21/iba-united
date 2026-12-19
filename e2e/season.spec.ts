@@ -18,6 +18,7 @@ test("approve a player, record a cup result, correct it and verify both roles", 
   const { click, fill } = controls(page),
     mobile = controls(player);
   await player.goto("/");
+  await mobile.click("Sign in");
   await mobile.click("New player? Register");
   await mobile.fill("Email", randomUUID() + "@example.test");
   await mobile.fill("Password", randomUUID());
@@ -41,6 +42,11 @@ test("approve a player, record a cup result, correct it and verify both roles", 
   await mobile.click("Request approval");
   await expect(player.getByText("Awaiting captain approval")).toBeVisible();
   await page.goto("/");
+  await expect(page.getByText("Season overview")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add season" })).toHaveCount(0);
+  await click("Sign in");
+  await click("Back to club");
+  await click("Sign in");
   await fill("Email", "captain@local.test");
   await fill("Password", process.env.TEST_SECRET!);
   await click("Sign in");
@@ -116,5 +122,10 @@ test("approve a player, record a cup result, correct it and verify both roles", 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
+  await click("Sign out");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await click("Matches");
+  await expect(page.getByText("2 \u2013 2")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
   await player.close();
 });

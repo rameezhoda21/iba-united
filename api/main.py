@@ -107,6 +107,29 @@ def save(c, t, item, **extra):
     return key
 
 
+@app.get("/public/state")
+def public_state():
+    """Separate allowlist so new private fields never become public by default."""
+    result = dict(
+        user=dict(role="guest", status="active", player=None),
+        training=[], attendance=[], availability=[],
+    )
+    columns = {
+        players: "id name number position status",
+        seasons: "id name archived",
+        tournaments: "id name season start end location format place",
+        matches: "id season tournament date opponent venue stage formation scored conceded pens_for pens_against walkover motm",
+        appearances: "match player goals",
+    }
+    with engine.begin() as c:
+        for table, names in columns.items():
+            query = select(*(table.c[name] for name in names.split()))
+            if table is players:
+                query = query.where(players.c.status.in_(["active", "archived"]))
+            result[table.name] = [dict(row) for row in c.execute(query).mappings()]
+    return result
+
+
 @app.get("/state")
 def state(user=Depends(identity)):
     result = dict(user=user)

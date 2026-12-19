@@ -30,6 +30,12 @@ npm.cmd test
 
 The browser suite needs Chrome, ports 3311 and 8010 free, and a build without Supabase variables or a custom API_ORIGIN. Stop the local API before testing. Tests create isolated temporary databases. Chrome uses a desktop captain and mobile-width player. Authentication traces and video are disabled to avoid recording credentials. Failure screenshots stay in test-results.
 
+## Guest access
+
+Visitors open the season overview without signing in. The header's Sign in button opens login and player registration. Signing out returns to public browsing. The read-only `GET /public/state` endpoint publishes active and archived player names, numbers and positions, seasons, tournaments, fixtures including dates and venues, match results, and appearances. Personal photo links, account identifiers, pending registrations, availability, and training data are excluded. Existing static club photographs under `public/` remain public.
+
+Deploy the updated FastAPI service before the frontend. Verify that `/api/public/state` returns the guest view without credentials and that `/api/state` still requires authentication. No changes to database permissions are needed.
+
 ## Deployment
 
 ### Hosted development on this Windows machine

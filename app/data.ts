@@ -49,21 +49,25 @@ export type State = {
   availability: { match: string; player: string; available: boolean }[];
   appearances: { match: string; player: string; goals: number }[];
 };
-export async function request(path: string, data?: unknown) {
+export async function request(path: string, data?: unknown): Promise<any> {
   const token = db
     ? (await db.auth.getSession()).data.session?.access_token
     : localStorage.getItem("fiq");
-  if (!token && path != "login") return null;
+  if (!token && path === "state") path = "public/state";
+  if (!token && !["public/state", "login"].includes(path))
+    throw Error("Sign in to make changes.");
   const res = await fetch("/api/" + path, {
     cache: "no-store",
     method: data ? "POST" : "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
+      ...(token && path !== "public/state"
+        ? { Authorization: "Bearer " + token }
+        : {}),
     },
     body: JSON.stringify(data),
   });
-  if (res.status === 401 && path === "state") return null;
+  if (res.status === 401 && path === "state") return request("public/state");
   if (!res.headers.get("content-type")?.includes("json"))
     throw Error("Team server unavailable. Check the API connection.");
   const json = await res.json();

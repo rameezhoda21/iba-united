@@ -121,7 +121,8 @@ export default function Home() {
   useEffect(() => {
     run(refresh);
   }, []);
-  const account = data?.user?.status;
+  const guest = data?.user.role === "guest";
+  const account = guest ? undefined : data?.user?.status;
   useEffect(() => {
     if (!db || !account) return;
     const client = db;
@@ -184,11 +185,12 @@ export default function Home() {
       toggle(false);
       showReport("");
       filterFormat("");
-      set(null);
+      set(undefined);
       season("");
       cup("");
       go("Overview");
       join(false);
+      await refresh();
     });
   }
   const alert = error && <p role="alert">{error}</p>;
@@ -237,6 +239,18 @@ export default function Home() {
           <div className="pad" key={String(signup) + account}>
             {!data ? (
               <>
+                <button
+                  className="textlink"
+                  disabled={busy}
+                  onClick={() => {
+                    join(false);
+                    set(undefined);
+                    run(refresh);
+                  }}
+                >
+                  Back to club
+                </button>
+                <br />
                 <small>TEAM ACCESS</small>
                 <h1>{signup ? "Join your team" : "Welcome back"}</h1>
                 <form
@@ -378,30 +392,34 @@ export default function Home() {
       <aside id="club-nav" className={menu ? "show" : ""}>
         {brand}
         <small>Club menu</small>
-        {Object.entries(links).map(([key, Icon]) => (
-          <button
-            key={key}
-            aria-current={tab === key ? "page" : undefined}
-            className={tab === key ? "selected" : ""}
-            onClick={() => go(key)}
-          >
-            <Icon />
-            {key}
-            {key == "Squad" && !!pending.length && <b>{pending.length}</b>}
-          </button>
-        ))}
-        <div className="account">
-          <div className="avatar">
-            {admin ? "C" : playerName(data.user.player)?.[0]}
+        {Object.entries(links)
+          .filter(([key]) => !guest || key !== "Training")
+          .map(([key, Icon]) => (
+            <button
+              key={key}
+              aria-current={tab === key ? "page" : undefined}
+              className={tab === key ? "selected" : ""}
+              onClick={() => go(key)}
+            >
+              <Icon />
+              {key}
+              {key == "Squad" && !!pending.length && <b>{pending.length}</b>}
+            </button>
+          ))}
+        {!guest && (
+          <div className="account">
+            <div className="avatar">
+              {admin ? "C" : playerName(data.user.player)?.[0]}
+            </div>
+            <div>
+              {admin ? "Captain" : playerName(data.user.player)}
+              <p>{admin ? "Administrator" : "Player"}</p>
+            </div>
+            <button aria-label="Sign out" onClick={logout}>
+              <LogOut />
+            </button>
           </div>
-          <div>
-            {admin ? "Captain" : playerName(data.user.player)}
-            <p>{admin ? "Administrator" : "Player"}</p>
-          </div>
-          <button aria-label="Sign out" onClick={logout}>
-            <LogOut />
-          </button>
-        </div>
+        )}
       </aside>
       {menu && (
         <button
@@ -441,6 +459,19 @@ export default function Home() {
             />
             {tab}
           </h2>
+          {guest && (
+            <Button
+              className="guest-login"
+              onClick={() => {
+                err("");
+                join(false);
+                set(null);
+                window.scrollTo(0, 0);
+              }}
+            >
+              Sign in
+            </Button>
+          )}
           <ThemePicker />
           <button
             disabled={busy}
@@ -658,7 +689,9 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <TournamentPhoto name={cups.find((t) => t.id === tid)?.name ?? ""} />
+              <TournamentPhoto
+                name={cups.find((t) => t.id === tid)?.name ?? ""}
+              />
               {!ms.length && <section>No matches in this selection.</section>}
               {[
                 ...ms.filter((m) => !m.walkover && m.scored === null),
@@ -744,7 +777,8 @@ export default function Home() {
                       Remove fixture
                     </Button>
                   )}
-                  {m.walkover ? null : m.scored === null ? (
+                  {m.walkover ||
+                  (guest && m.scored === null) ? null : m.scored === null ? (
                     <details>
                       <summary>Availability</summary>
                       {active.map((p) => {
@@ -841,7 +875,7 @@ export default function Home() {
               />{" "}
             </>
           )}
-          {tab == "Training" && (
+          {!guest && tab == "Training" && (
             <section>
               <div className="between">
                 <h2>Training attendance</h2>
@@ -1047,7 +1081,8 @@ function TeamPhoto({
   return (
     <>
       <button
-        className="aku-photo" data-team-photo={label}
+        className="aku-photo"
+        data-team-photo={label}
         aria-label={"Enlarge " + label + " team photo"}
         onClick={() => dialog.current?.showModal()}
       >
