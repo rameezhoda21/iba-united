@@ -74,6 +74,12 @@ matches = Table(
     C("stage", String),
     C("formation", String),
     C("scored", Integer),
+    C("pens_for", Integer),
+    C("pens_against", Integer),
+    CheckConstraint("""(pens_for IS NULL AND pens_against IS NULL) OR
+    (pens_for IS NOT NULL AND pens_against IS NOT NULL AND
+     pens_for >= 0 AND pens_against >= 0 AND pens_for <> pens_against AND
+     tournament IS NOT NULL AND NOT walkover AND scored IS NOT NULL AND conceded IS NOT NULL AND scored = conceded)""", name="valid_shootout"),
     C("walkover", Boolean, nullable=False, server_default="0"),
     CheckConstraint("not walkover or (scored is null and conceded is null and motm is null)"),
     C("conceded", Integer),
@@ -133,3 +139,10 @@ if local:
     with engine.begin() as conn:
         if "walkover" not in {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(matches)")}:
             conn.exec_driver_sql("ALTER TABLE matches ADD COLUMN walkover BOOLEAN NOT NULL DEFAULT FALSE CHECK (NOT walkover OR (scored IS NULL AND conceded IS NULL AND motm IS NULL))")
+
+        if "pens_for" not in {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(matches)")}:
+            conn.exec_driver_sql("ALTER TABLE matches ADD COLUMN pens_for INTEGER")
+            conn.exec_driver_sql("""ALTER TABLE matches ADD COLUMN pens_against INTEGER CHECK ((pens_for IS NULL AND pens_against IS NULL) OR
+    (pens_for IS NOT NULL AND pens_against IS NOT NULL AND
+     pens_for >= 0 AND pens_against >= 0 AND pens_for <> pens_against AND
+     tournament IS NOT NULL AND NOT walkover AND scored IS NOT NULL AND conceded IS NOT NULL AND scored = conceded))""")

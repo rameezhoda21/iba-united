@@ -1,3 +1,4 @@
+import { matchScore } from "./data";
 import {
   AreaChart,
   Area,
@@ -78,9 +79,7 @@ export function Overview({
                     " vs " +
                     m.opponent +
                     ", " +
-                    (m.walkover
-                      ? "walkover win"
-                      : m.scored + " to " + m.conceded)
+                    (m.walkover ? "walkover win" : matchScore(m))
                   }
                 >
                   <b className={result(m)}>{result(m)}</b>
@@ -93,10 +92,8 @@ export function Overview({
           {selected && (
             <div className="score-detail" role="status">
               {day(selected.date)} &middot;{" "}
-              {selected.walkover
-                ? "Walkover win"
-                : selected.scored + " - " + selected.conceded}{" "}
-              vs {selected.opponent}
+              {selected.walkover ? "Walkover win" : matchScore(selected)} vs{" "}
+              {selected.opponent}
             </div>
           )}
           {!!ms.length && (
@@ -127,11 +124,7 @@ export function Overview({
                     : "Awaiting first result"}
               </strong>
               {m && !i ? (
-                <b>
-                  {m.walkover
-                    ? "Walkover win"
-                    : m.scored + " \u2013 " + m.conceded}
-                </b>
+                <b>{m.walkover ? "Walkover win" : matchScore(m)}</b>
               ) : (
                 <ArrowUpRight />
               )}
@@ -285,11 +278,7 @@ export function Overview({
                     >
                       <b className={result(m)}>{result(m)}</b>
                       <span>{m.opponent}</span>
-                      <strong>
-                        {m.walkover
-                          ? "W/O"
-                          : m.scored + " \u2013 " + m.conceded}
-                      </strong>
+                      <strong>{m.walkover ? "W/O" : matchScore(m)}</strong>
                     </button>
                   ))}
               </div>

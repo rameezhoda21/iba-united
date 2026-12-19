@@ -77,6 +77,8 @@ class Match(Session):
     formation: str = ""
     stage: str = ""
     scored: int | None = Field(None, ge=0)
+    pens_for: int | None = Field(None, ge=0, strict=True)
+    pens_against: int | None = Field(None, ge=0, strict=True)
     conceded: int | None = Field(None, ge=0)
     motm: str | None = None
     goals: dict[str, int] = {}
@@ -188,6 +190,12 @@ def match(item: Match, user=Depends(admin)):
     complete = item.scored is not None
     require(complete == (item.conceded is not None), "Enter both scores")
     require(not (item.walkover and complete), "Walkovers cannot have scores")
+    if item.pens_for is not None or item.pens_against is not None:
+        require(item.tournament and complete and item.scored == item.conceded,
+                "Shootouts require a tied tournament result")
+        require(item.pens_for is not None and item.pens_against is not None,
+                "Enter both shootout scores")
+        require(item.pens_for != item.pens_against, "The shootout needs a winner")
     if complete:
         require(item.motm in item.goals, "Choose a participating MOTM")
         require(

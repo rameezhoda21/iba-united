@@ -1,3 +1,4 @@
+import { matchScore } from "./data";
 import { useState } from "react";
 import { Award, ChevronRight, Medal, Star } from "lucide-react";
 import {
@@ -15,7 +16,7 @@ import { CupModel } from "./trophy";
 
 type Props = { data: State; ms: Match[]; open: (id: string) => void };
 function score(m: Match) {
-  return m.walkover ? "Walkover win" : m.scored + " \u2013 " + m.conceded;
+  return m.walkover ? "Walkover win" : matchScore(m);
 }
 
 function SeasonRecords({
@@ -30,7 +31,7 @@ function SeasonRecords({
   const wins = games.filter((m) => result(m) === "W");
   const margin = (m: Match) => m.scored! - m.conceded!;
   const biggest = wins
-    .filter((m) => !m.walkover)
+    .filter((m) => !m.walkover && m.pens_for == null)
     .sort((a, b) => margin(b) - margin(a))[0];
   const clean = games.find((m) => m.conceded === 0);
   const first = wins[0];

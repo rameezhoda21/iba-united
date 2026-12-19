@@ -16,10 +16,11 @@ export function Lineup({
     Record<MatchFormat, { shape: string; slots: string[] }>
   >({
     "11-a-side": { shape: shapes["11-a-side"][0], slots: [] },
+    "10-a-side": { shape: shapes["10-a-side"][0], slots: [] },
     Futsal: { shape: shapes.Futsal[0], slots: [] },
   });
   const { shape, slots } = boards[format];
-  const size = format === "Futsal" ? 5 : 11;
+  const size = format === "Futsal" ? 5 : format === "10-a-side" ? 10 : 11;
   const formations = shapes[format];
   function change(shape: string) {
     update({ ...boards, [format]: { shape, slots } });
@@ -53,9 +54,15 @@ export function Lineup({
   return (
     <section className="tactics">
       <div className="between">
-        <h2>{size === 5 ? "Starting five" : "Starting XI"}</h2>
+        <h2>
+          {size === 5
+            ? "Starting five"
+            : size === 10
+              ? "Starting ten"
+              : "Starting XI"}
+        </h2>
         <div className="switcher" role="group" aria-label="Lineup format">
-          {(["11-a-side", "Futsal"] as const).map((f) => (
+          {(["11-a-side", "10-a-side", "Futsal"] as const).map((f) => (
             <button
               key={f}
               aria-pressed={format === f}

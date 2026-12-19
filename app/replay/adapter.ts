@@ -20,6 +20,10 @@ export function game(data: State, m: Match): Game {
   const rows = data.appearances.filter((a) => a.match === m.id);
   return {
     id: m.id,
+    penalties:
+      m.pens_for != null && m.pens_against != null
+        ? [m.pens_for, m.pens_against]
+        : undefined,
     walkover: m.walkover,
     home: "IBA UNITED",
     away: m.opponent,

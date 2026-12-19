@@ -83,6 +83,12 @@ CREATE TABLE matches (
 	scored INTEGER, 
 	conceded INTEGER, 
 	motm VARCHAR,
+    pens_for INTEGER,
+    pens_against INTEGER,
+    CONSTRAINT valid_shootout CHECK ((pens_for IS NULL AND pens_against IS NULL) OR
+    (pens_for IS NOT NULL AND pens_against IS NOT NULL AND
+     pens_for >= 0 AND pens_against >= 0 AND pens_for <> pens_against AND
+     tournament IS NOT NULL AND NOT walkover AND scored IS NOT NULL AND conceded IS NOT NULL AND scored = conceded)),
     walkover BOOLEAN NOT NULL DEFAULT FALSE CHECK (NOT walkover OR (scored IS NULL AND conceded IS NULL AND motm IS NULL)), 
 	PRIMARY KEY (id), 
 	CHECK ((scored is null and conceded is null and motm is null) or (scored is not null and conceded is not null and scored>=0 and conceded>=0 and motm is not null)), 

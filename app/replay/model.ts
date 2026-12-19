@@ -18,8 +18,9 @@ export type Incident = {
   detail?: string;
   count?: number;
 };
-export type MatchFormat = "11-a-side" | "Futsal";
+export type MatchFormat = "11-a-side" | "10-a-side" | "Futsal";
 export type Game = {
+  penalties?: [number, number];
   walkover?: boolean;
   format?: MatchFormat;
   id: string;

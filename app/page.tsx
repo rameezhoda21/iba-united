@@ -27,6 +27,7 @@ import {
   rank,
   result,
   hasResult,
+  matchScore,
   today,
   Player,
 } from "./data";
@@ -522,6 +523,7 @@ export default function Home() {
               >
                 <option value="">All formats</option>
                 <option>11-a-side</option>
+                <option>10-a-side</option>
                 <option>Futsal</option>
               </select>
             )}
@@ -568,9 +570,7 @@ export default function Home() {
                       </small>
                       <strong>IBA United vs {m.opponent}</strong>
                     </span>
-                    <b>
-                      {m.scored} &ndash; {m.conceded}
-                    </b>
+                    <b>{matchScore(m)}</b>
                   </button>
                 ))}
             </section>
@@ -611,7 +611,7 @@ export default function Home() {
               {!cups.length && <p>No tournaments yet.</p>}
               {cups.map((t) => (
                 <div key={t.id}>
-                  {isAku(t.name) && <AkuPhoto />}
+                  <TournamentPhoto name={t.name} />
                   <div className="row">
                     <div>
                       <button
@@ -658,7 +658,7 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              {cups.some((t) => t.id === tid && isAku(t.name)) && <AkuPhoto />}
+              <TournamentPhoto name={cups.find((t) => t.id === tid)?.name ?? ""} />
               {!ms.length && <section>No matches in this selection.</section>}
               {[
                 ...ms.filter((m) => !m.walkover && m.scored === null),
@@ -677,6 +677,7 @@ export default function Home() {
                   }
                   key={m.id}
                 >
+                  {matchPhoto(m.id)}
                   <small>
                     {m.walkover
                       ? "Won by walkover"
@@ -695,7 +696,7 @@ export default function Home() {
                     </h2>
                     <h2>
                       {m.scored !== null
-                        ? m.scored + " – " + m.conceded
+                        ? matchScore(m)
                         : m.walkover
                           ? "Walkover"
                           : "Scheduled"}
@@ -904,6 +905,7 @@ export default function Home() {
       </main>
       {report && (
         <Report
+          photo={matchPhoto(report.id)}
           match={game(data, report)}
           players={roster(data)}
           resolve={resolvePhoto}
@@ -985,36 +987,84 @@ function isAku(name: string) {
   return /\b(?:a[.\s-]*k[.\s-]*u|aga khan university)\b/i.test(name);
 }
 
-function AkuPhoto() {
+function matchPhoto(id: string) {
+  if (id === "dbd85273-3030-4ed4-b1bd-ca05e81671af") {
+    return (
+      <TeamPhoto
+        src="/folio3-iba-20261008.jpeg"
+        label="Folio3 at IBA"
+        alt="IBA UNITED squad for the Folio3 friendly at IBA on 8 October 2026"
+      />
+    );
+  }
+  if (id === "060ac9a8-b63b-491c-9172-17be8600a9fe") {
+    return (
+      <TeamPhoto
+        src="/ned-20261023.jpeg"
+        label="NED at IBA"
+        alt="IBA UNITED team at IBA for the NED match on 23 October 2026"
+      />
+    );
+  }
+  return id === "8a807371-2b89-4e91-9dbb-68e73c85d828" ? (
+    <TeamPhoto
+      src="/folio3-madhu-20261204.jpeg"
+      label="Folio3 at Madhu"
+      alt="IBA UNITED team at Madhu for the Folio3 match on 4 December 2026"
+    />
+  ) : null;
+}
+function TournamentPhoto({ name }: { name: string }) {
+  if (/\bn[.\s-]*u[.\s-]*s[.\s-]*t\b/i.test(name)) {
+    return (
+      <TeamPhoto
+        label="NUST"
+        src="/nust-team.jpeg"
+        alt="IBA UNITED squad on the pitch at the NUST tournament"
+      />
+    );
+  }
+  if (!isAku(name)) return null;
+  return (
+    <TeamPhoto
+      label="AKU"
+      src="/aku-team.jpeg"
+      alt="IBA UNITED squad on the pitch at the AKU tournament"
+    />
+  );
+}
+function TeamPhoto({
+  src,
+  label,
+  alt,
+}: {
+  src: string;
+  label: string;
+  alt: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const alt = "IBA UNITED squad on the pitch at the AKU tournament";
+
   return (
     <>
       <button
-        className="aku-photo"
-        aria-label="Enlarge AKU team photo"
+        className="aku-photo" data-team-photo={label}
+        aria-label={"Enlarge " + label + " team photo"}
         onClick={() => dialog.current?.showModal()}
       >
-        <img
-          src="/aku-team.jpeg"
-          alt={alt}
-          width={960}
-          height={1280}
-          loading="lazy"
-        />
+        <img src={src} alt={alt} width={960} height={1280} loading="lazy" />
         <span>
-          AKU &middot; Team photo <Expand size={15} />
+          {label} &middot; Team photo <Expand size={15} />
         </span>
       </button>
       <dialog
         className="aku-full"
         ref={dialog}
-        aria-label="AKU team photo"
+        aria-label={label + " team photo"}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
       >
-        <img src="/aku-team.jpeg" alt={alt} loading="lazy" />
+        <img src={src} alt={alt} loading="lazy" />
         <button
           aria-label="Close team photo"
           onClick={() => dialog.current?.close()}

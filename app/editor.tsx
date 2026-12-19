@@ -4,7 +4,12 @@ import { Button } from "../components/ui/button";
 import { db } from "./cloud";
 const positions = ["GK", "RB", "CB", "LB", "MID", "RW", "LW", "ST"];
 export type Item = Player | Season | Cup | Match | Practice;
-import { decodeFormation, encodeFormation, shapes } from "./formats";
+import {
+  decodeFormation,
+  encodeFormation,
+  shapes,
+  isIbaGround,
+} from "./formats";
 import type { MatchFormat } from "./replay/model";
 export function Editor({
   data,
@@ -31,10 +36,16 @@ export function Editor({
   );
   const [tid, setTid] = useState(old.id ? old.tournament || "" : cup);
   const initial = decodeFormation(old.formation || "");
-  const [format, setFormat] = useState<MatchFormat>(
+  const [manualFormat, setFormat] = useState<MatchFormat>(
     old.id ? initial.format : defaultFormat,
   );
-  const [shape, setShape] = useState(initial.shape);
+  const [venue, setVenue] = useState(old.venue || "");
+  const automatic = isIbaGround(venue);
+  const format = automatic ? "10-a-side" : manualFormat;
+  const [formations, setFormations] = useState<
+    Partial<Record<MatchFormat, string>>
+  >({ [initial.format]: initial.shape });
+  const shape = formations[format] || "";
   const [status, setStatus] = useState(old.walkover ? "Walkover" : kind);
   const done = status === "Result";
   const walkover = status === "Walkover";
@@ -49,6 +60,10 @@ export function Editor({
             .map((a) => [a.player, a.goals]) || [],
     ),
   );
+  const [shootout, toggleShootout] = useState(old.pens_for != null);
+  const [home, setHome] = useState(String(old.scored ?? ""));
+  const [away, setAway] = useState(String(old.conceded ?? ""));
+  const tied = home !== "" && away !== "" && Number(home) === Number(away);
   const [star, setStar] = useState(old.motm || "");
   const [uploading, uploadingNow] = useState(false);
   const [uploadError, reportUpload] = useState("");
@@ -99,11 +114,28 @@ export function Editor({
         const obj: Record<string, unknown> = Object.fromEntries(
           new FormData(e.currentTarget),
         );
-        for (const k of ["number", "place", "scored", "conceded"])
+        for (const k of [
+          "number",
+          "place",
+          "scored",
+          "conceded",
+          "pens_for",
+          "pens_against",
+        ])
           if (k in obj) obj[k] = obj[k] === "" ? null : Number(obj[k]);
         if (old.id) obj.id = old.id;
         if (kind == "Season") obj.archived = !!obj.archived;
         if (match) {
+          if (obj.pens_for != null && obj.pens_for === obj.pens_against) {
+            const input = e.currentTarget.elements.namedItem(
+              "pens_against",
+            ) as HTMLInputElement;
+            input.setCustomValidity("The shootout must have a winner.");
+            input.reportValidity();
+            input.setCustomValidity("");
+            return;
+          }
+          obj.venue = automatic ? "IBA Ground" : venue.trim();
           obj.walkover = walkover;
           obj.tournament = tid || null;
           obj.formation = encodeFormation(format, shape);
@@ -270,21 +302,43 @@ export function Editor({
             {field("Opponent", "opponent")}
             {tid && field("Stage", "stage", "text", false)}
             <label>
+              Venue
+              <input
+                name="venue"
+                list="match-venues"
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
+                required={!walkover}
+              />
+            </label>
+            <datalist id="match-venues">
+              <option value="IBA Ground" />
+            </datalist>
+            <label>
               Match format
               <select
                 value={format}
+                disabled={automatic}
                 onChange={(e) => {
                   setFormat(e.target.value as MatchFormat);
-                  setShape("");
                 }}
               >
                 <option>11-a-side</option>
+                <option>10-a-side</option>
                 <option>Futsal</option>
               </select>
+              {automatic && (
+                <small role="status">10-a-side at IBA Ground</small>
+              )}
             </label>
             <label>
               Formation
-              <select value={shape} onChange={(e) => setShape(e.target.value)}>
+              <select
+                value={shape}
+                onChange={(e) =>
+                  setFormations({ ...formations, [format]: e.target.value })
+                }
+              >
                 <option value="">Unspecified</option>
                 {shape && !shapes[format].includes(shape) && (
                   <option>{shape}</option>
@@ -299,7 +353,7 @@ export function Editor({
         {(match || kind == "Training") && (
           <>
             {field("Date", "date", "date")}
-            {field("Venue", "venue", "text", !walkover)}
+            {kind === "Training" && field("Venue", "venue")}
           </>
         )}
         {match && old.scored == null && (
@@ -320,8 +374,60 @@ export function Editor({
         )}
         {done && (
           <>
-            {field("Goals scored", "scored", "number")}
-            {field("Goals conceded", "conceded", "number")}
+            <label>
+              Goals scored
+              <input
+                type="number"
+                required
+                min={0}
+                name="scored"
+                value={home}
+                onChange={(e) => setHome(e.target.value)}
+              />
+            </label>
+            <label>
+              Goals conceded
+              <input
+                type="number"
+                required
+                min={0}
+                name="conceded"
+                value={away}
+                onChange={(e) => setAway(e.target.value)}
+              />
+            </label>
+            {tid && (
+              <fieldset className="pens-box">
+                <label>
+                  <input
+                    type="checkbox"
+                    disabled={!tied}
+                    checked={tied && shootout}
+                    onChange={(e) => toggleShootout(e.target.checked)}
+                  />
+                  Knockout match decided on penalties
+                </label>
+                {!tied ? (
+                  <p>
+                    Enter a level score after normal or extra time to enable
+                    penalties.
+                  </p>
+                ) : (
+                  shootout && (
+                    <>
+                      <div className="fields">
+                        {field("IBA UNITED penalties", "pens_for", "number")}
+                        {field("Opponent penalties", "pens_against", "number")}
+                      </div>
+                      <p>
+                        Enter successful kicks only. Leave shootout goals out of
+                        player totals.
+                      </p>
+                    </>
+                  )
+                )}
+              </fieldset>
+            )}
           </>
         )}
       </div>

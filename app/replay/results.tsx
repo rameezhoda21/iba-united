@@ -247,11 +247,13 @@ export function Stage({
   );
 }
 export function Report({
+  photo,
   match: m,
   players,
   resolve,
   close,
 }: {
+  photo?: React.ReactNode;
   match: Game;
   players: Footballer[];
   resolve?: PhotoSource;
@@ -314,6 +316,12 @@ export function Report({
                 {m.walkover ? "Awarded win" : m.score ? "Full time" : "Fixture"}
               </small>
               <strong>{m.walkover ? "W/O" : scoreLabel(m)}</strong>
+              {m.penalties && (
+                <small className="shootout-result">
+                  {m.penalties[0] > m.penalties[1] ? "Won" : "Lost"}{" "}
+                  {m.penalties.join(" \u2013 ")} on pens
+                </small>
+              )}
             </div>
             <span>{m.away}</span>
           </div>
@@ -378,6 +386,7 @@ export function Report({
             <ChevronRight size={16} />
           </button>
         )}
+        {photo}
         <div className="mr-lower">
           <div>
             <h3>Key events</h3>
@@ -463,7 +472,7 @@ export function MatchRoom({ feed }: { feed: Feed }) {
               role="group"
               aria-label="Match format"
             >
-              {["All formats", "11-a-side", "Futsal"].map((f) => (
+              {["All formats", "11-a-side", "10-a-side", "Futsal"].map((f) => (
                 <button
                   key={f}
                   aria-pressed={filter === f}

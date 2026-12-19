@@ -30,6 +30,8 @@ export type Match = Practice & {
   tournament: string | null;
   opponent: string;
   walkover?: boolean;
+  pens_for?: number | null;
+  pens_against?: number | null;
   scored: number | null;
   conceded: number | null;
   motm: string | null;
@@ -79,14 +81,24 @@ export async function request(path: string, data?: unknown) {
   return json;
 }
 export const hasResult = (m: Match) => !!m.walkover || m.scored !== null;
+export function matchScore(m: Match) {
+  const normal = m.scored + " \u2013 " + m.conceded;
+  return m.pens_for != null && m.pens_against != null
+    ? normal + " (" + m.pens_for + " \u2013 " + m.pens_against + " pens)"
+    : normal;
+}
 export const result = (m: Match) =>
   m.walkover
     ? "W"
-    : m.scored === m.conceded
-      ? "D"
-      : m.scored! > m.conceded!
+    : m.pens_for != null && m.pens_against != null
+      ? m.pens_for > m.pens_against
         ? "W"
-        : "L";
+        : "L"
+      : m.scored === m.conceded
+        ? "D"
+        : m.scored! > m.conceded!
+          ? "W"
+          : "L";
 export function stats(ms: Match[]) {
   const played = ms.filter(hasResult);
   const n = played.length,

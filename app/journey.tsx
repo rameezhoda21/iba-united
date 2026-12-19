@@ -1,3 +1,4 @@
+import { matchScore } from "./data";
 import {
   day,
   hasResult,
@@ -58,7 +59,7 @@ export function Journey({
                     ? m.date < today()
                       ? "Result due"
                       : "Scheduled"
-                    : m.scored + " \u2013 " + m.conceded}
+                    : matchScore(m)}
               </span>
               <ChevronRight size={16} />
             </button>
@@ -77,7 +78,9 @@ export function Journey({
         {goals > 0 && (
           <span>
             Top scorer
-            {players.filter((p) => p.goals === goals).length > 1 ? "s" : ""}{" "}
+            {players.filter((p) => p.goals === goals).length > 1
+              ? "s"
+              : ""}{" "}
             &middot;{" "}
             {players
               .filter((p) => p.goals === goals)

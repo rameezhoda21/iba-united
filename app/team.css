@@ -637,3 +637,115 @@
     flex-wrap: wrap;
   }
 }
+
+.pens-box {
+  grid-column: 1/-1;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  min-width: 0;
+}
+.pens-box > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-direction: row;
+}
+.pens-box .fields {
+  margin-top: 12px;
+}
+.pens-box p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mr-score .shootout-result {
+  display: block;
+  margin-top: 10px;
+  max-width: 125px;
+  letter-spacing: 0.02em;
+}
+.scoreboard button > div > b,
+.film > b,
+.record-link b,
+.timeline strong,
+.journey .decision {
+  white-space: normal;
+  max-width: 145px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .scoreboard button > div > b,
+  .film > b,
+  .record-link b,
+  .timeline strong,
+  .journey .decision {
+    max-width: 86px;
+    font-size: 16px;
+  }
+}
+
+.tactics .switcher[aria-label="Lineup format"] {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+@media (max-width: 510px) {
+  .tactics .switcher[aria-label="Lineup format"] button {
+    padding-inline: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+    flex: 1;
+    min-height: 40px;
+  }
+}
+
+.match-card .aku-photo,
+.mr-report button.aku-photo {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 1.32;
+  margin: 0 0 16px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.match-card .aku-photo img,
+.mr-report .aku-photo img {
+  object-position: center 62%;
+}
+.mr-report button.aku-photo {
+  margin: 16px auto;
+  width: 92%;
+}
+.mr-report .aku-full button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: #081011e8;
+  color: white;
+  border-radius: 50%;
+  padding: 10px;
+}
+@media (min-width: 800px) {
+  .match-card .aku-photo,
+  .mr-report button.aku-photo {
+    max-width: 660px;
+    margin-inline: auto;
+  }
+}
+
+/* Frame the squad below the screenshot header. Keep the original in the viewer. */
+.match-card .aku-photo img[src="/folio3-iba-20261008.jpeg"],
+.mr-report .aku-photo img[src="/folio3-iba-20261008.jpeg"] {
+  object-position: center 51%;
+}
+
+.aku-photo[data-team-photo="NUST"] {
+  aspect-ratio: 1.13;
+  max-width: 660px;
+  margin-inline: auto;
+}
+.aku-photo[data-team-photo="NUST"] img {
+  object-position: center 68%;
+}

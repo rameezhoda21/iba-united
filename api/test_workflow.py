@@ -75,6 +75,14 @@ def test_season():
         format="League",
     )
     m = dict(season=s, date=date, opponent="Away", tournament=t, venue="Home")
+    knockout = add("tournaments", name="Finals", season=s, start=date, end=date,
+                   location="Campus", format="Knockout")
+    final = m | dict(tournament=knockout, stage="Final", scored=1, conceded=1,
+                     motm=key, goals={key: 1}, pens_for=4, pens_against=3)
+    for changes in [dict(tournament=None), dict(pens_for=None), dict(pens_against=4),
+                    dict(pens_for=-1), dict(conceded=0), dict(walkover=True),
+                    dict(scored=None, conceded=None, motm=None, goals={})]:
+        assert a.post("/matches", json=final | changes).status_code == 422
     discard = add("matches", **m)
     add("availability", match=discard, player=key, available=True)
     remove = f"/matches/{discard}/remove"
@@ -105,9 +113,17 @@ def test_season():
     assert a.post(f"/matches/{id}/remove").status_code == 409
     assert state()["appearances"][0]["goals"] == 2
     add("matches", **(m | dict(scored=1, goals={key: 0, other: 1}, motm=other)))
+    final_id = add("matches", **final)
+    def saved():
+        return next(x for x in state()["matches"] if x["id"] == final_id)
+    assert saved()["pens_for"] == 4 and saved()["scored"] == 1
+    add("matches", **(final | dict(id=final_id, pens_for=0)))
+    assert saved()["pens_for"] == 0
+    add("matches", **(final | dict(id=final_id, pens_for=None, pens_against=None)))
+    assert saved()["pens_against"] is None
     add(f"players/{other}/archived")
-    assert sum(x["goals"] for x in state()["appearances"]) == 1
-    assert state()["matches"][0]["motm"] == other
+    assert sum(x["goals"] for x in state()["appearances"]) == 2
+    assert next(x for x in state()["matches"] if x["id"] == id)["motm"] == other
     add("training", season=s, date=date, venue="Pitch", present=[key])
     assert state()["attendance"][0]["player"] == key
 
